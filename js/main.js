@@ -1,0 +1,199 @@
+(function () {
+  "use strict";
+  var D = window.EDEN;
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var money = function (n) { return "₦" + n.toLocaleString("en-NG") + ".00"; };
+  var money0 = function (n) { return "₦" + n.toLocaleString("en-NG"); };
+  /* a piece with a priceTo is sold in a range, so show "From ... to ..." */
+  var priceText = function (p) { return p.priceTo ? money0(p.price) + " – " + money0(p.priceTo) : money(p.price); };
+  var ranged = function (p) { return !!p.priceTo; };
+  var wa = function (text) { return "https://wa.me/" + D.phone + "?text=" + encodeURIComponent(text); };
+  var byId = function (id) { return D.products.filter(function (p) { return p.id === id; })[0]; };
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+
+  /* ---------- cart (saved in the browser) ---------- */
+  var cart = [];
+  try { cart = JSON.parse(localStorage.getItem("eden-cart") || "[]"); } catch (e) { cart = []; }
+  function save() { try { localStorage.setItem("eden-cart", JSON.stringify(cart)); } catch (e) {} }
+  function total() { return cart.reduce(function (a, c) { return a + c.price * c.qty; }, 0); }
+  function anyRanged() { return cart.some(function (c) { return !!c.priceTo; }); }
+
+  /* ---------- WhatsApp links ---------- */
+  $$("[data-wa]").forEach(function (a) { a.href = wa(a.getAttribute("data-wa")); a.target = "_blank"; a.rel = "noopener"; });
+  $$("[data-phone]").forEach(function (el) { el.textContent = D.phoneDisplay; el.href = "tel:+" + D.phone; });
+  $$("[data-email]").forEach(function (el) { el.textContent = D.email; el.href = "mailto:" + D.email; });
+  $$("[data-tagline]").forEach(function (el) { el.textContent = D.tagline; });
+
+  /* ---------- product card ---------- */
+  function card(p) {
+    var hover = p.images[1] ? '<img class="alt" src="' + p.images[1] + '" alt="" loading="lazy">' : "";
+    return '<article class="card" data-id="' + p.id + '" tabindex="0" role="button" aria-label="View ' + esc(p.name) + '">' +
+      '<div class="ph"><img src="' + p.images[0] + '" alt="' + esc(p.name) + '" loading="lazy">' + hover +
+      '<span class="tagc">' + esc(p.category) + '</span><span class="view">Click to view</span></div>' +
+      '<div class="row"><div><h3>' + esc(p.name) + '</h3><div class="pr">' + (ranged(p) ? '<small>From</small> ' : '') + priceText(p) + '</div></div>' +
+      '<button class="add" data-id="' + p.id + '" type="button">Cart</button></div></article>';
+  }
+
+  /* ---------- tabs + grid ---------- */
+  function setupGrid(gridEl, tabsEl, searchEl) {
+    if (!gridEl) return;
+    var cat = "All", q = "";
+    if (tabsEl) {
+      tabsEl.innerHTML = D.categories.map(function (c, i) { return '<button type="button" class="tab' + (i ? "" : " on") + '">' + c + "</button>"; }).join("");
+      $$(".tab", tabsEl).forEach(function (t) {
+        t.addEventListener("click", function () {
+          $$(".tab", tabsEl).forEach(function (x) { x.classList.remove("on"); });
+          t.classList.add("on"); cat = t.textContent; draw();
+        });
+      });
+    }
+    if (searchEl) searchEl.addEventListener("input", function () { q = searchEl.value.toLowerCase().trim(); draw(); });
+    function draw() {
+      var list = D.products.filter(function (p) {
+        return (cat === "All" || p.category === cat) && (!q || (p.name + " " + p.category).toLowerCase().indexOf(q) > -1);
+      });
+      gridEl.innerHTML = list.length ? list.map(card).join("") : '<p class="empty">Nothing matches your search. <a href="#contact" data-wa="Hello Eden, I am looking for a piece I could not find on your site.">Ask us on WhatsApp</a>.</p>';
+      $$("[data-wa]", gridEl).forEach(function (a) { a.href = wa(a.getAttribute("data-wa")); a.target = "_blank"; });
+    }
+    draw();
+  }
+  setupGrid($("#top"), $("#tabs"), null);
+  setupGrid($("#shopGrid"), $("#shopTabs"), $("#search"));
+
+  var ar = $("#arrivals");
+  if (ar) ar.innerHTML = D.newArrivalIds.map(function (id) {
+    var p = byId(id);
+    return '<div class="ph" data-id="' + p.id + '" tabindex="0" role="button" aria-label="View ' + esc(p.name) + '"><img src="' + p.images[0] + '" alt="' + esc(p.name) + '" loading="lazy"><span class="l">' + esc(p.name) + "</span></div>";
+  }).join("");
+
+  var fp = $("#featured");
+  if (fp) { var f = byId(D.featuredId);
+    fp.innerHTML = '<div class="ph"><img src="' + f.images[0] + '" alt="' + esc(f.name) + '" loading="lazy"></div><div class="t"><h3>' + esc(f.name) + "</h3><p>" + esc(f.desc) + '</p><div class="pr">' + (ranged(f) ? '<small>From</small> ' : '') + priceText(f) + '</div><div><button class="btn" type="button" data-id="' + f.id + '">Shop now</button></div></div>';
+  }
+
+  /* ---------- quick view ---------- */
+  var cur = null, qty = 1, size = D.sizes[0];
+  var ov = $("#ov");
+  function openQ(id) {
+    cur = byId(id); if (!cur || !ov) return;
+    qty = 1; size = D.sizes[0];
+    $("#mimg").innerHTML = '<img src="' + cur.images[0] + '" alt="' + esc(cur.name) + '">' +
+      (cur.images.length > 1 ? '<div class="thumbs">' + cur.images.map(function (src, i) {
+        return '<button type="button" class="tb' + (i ? '' : ' on') + '" data-src="' + src + '" aria-label="Photo ' + (i + 1) + '"><img src="' + src + '" alt=""></button>';
+      }).join("") + '</div>' : "");
+    $$(".tb", $("#mimg")).forEach(function (b) {
+      b.addEventListener("click", function (e) {
+        e.stopPropagation();
+        $$(".tb", $("#mimg")).forEach(function (x) { x.classList.remove("on"); });
+        b.classList.add("on");
+        $("#mimg img").src = b.getAttribute("data-src");
+      });
+    });
+    $("#mn").textContent = cur.name;
+    $("#mp").innerHTML = (ranged(cur) ? '<small>From</small> ' : '') + priceText(cur);
+    $("#md").textContent = cur.desc;
+    $("#q").textContent = 1; $("#note").value = "";
+    $("#ms").innerHTML = D.sizes.map(function (s, i) { return '<button type="button" class="cp2' + (i ? "" : " on") + '">' + s + "</button>"; }).join("");
+    $$(".cp2", $("#ms")).forEach(function (b) { b.addEventListener("click", function () { $$(".cp2", $("#ms")).forEach(function (x) { x.classList.remove("on"); }); b.classList.add("on"); size = b.textContent; }); });
+    ov.classList.add("open"); document.body.classList.add("lock"); $("#close").focus();
+  }
+  function closeQ() { if (ov) { ov.classList.remove("open"); document.body.classList.remove("lock"); } }
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest("[data-id]");
+    if (t && !e.target.closest("#ov") && !e.target.closest("#dr")) openQ(+t.getAttribute("data-id"));
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") { closeQ(); closeDrawer(); }
+    if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches(".card,.ph[data-id]")) { e.preventDefault(); openQ(+e.target.getAttribute("data-id")); }
+  });
+  if (ov) {
+    $("#close").addEventListener("click", closeQ);
+    ov.addEventListener("click", function (e) { if (e.target === ov) closeQ(); });
+    $("#qp").addEventListener("click", function () { qty++; $("#q").textContent = qty; });
+    $("#qm").addEventListener("click", function () { if (qty > 1) { qty--; $("#q").textContent = qty; } });
+    $("#addc").addEventListener("click", function () { addToCart(); openDrawer(); });
+    $("#buy").addEventListener("click", function () { addToCart(); checkout(); });
+  }
+  function addToCart() {
+    var note = $("#note").value.trim();
+    var hit = cart.filter(function (c) { return c.id === cur.id && c.size === size && c.note === note; })[0];
+    if (hit) hit.qty += qty; else cart.push({ id: cur.id, name: cur.name, price: cur.price, priceTo: cur.priceTo || 0, size: size, qty: qty, note: note });
+    save(); drawCart(); closeQ();
+  }
+
+  /* ---------- cart drawer ---------- */
+  var dr = $("#dr");
+  function openDrawer() { if (dr) { dr.classList.add("open"); $("#shade").classList.add("open"); } }
+  function closeDrawer() { if (dr) { dr.classList.remove("open"); $("#shade").classList.remove("open"); } }
+  function drawCart() {
+    $$("[data-count]").forEach(function (el) { el.textContent = cart.reduce(function (a, c) { return a + c.qty; }, 0); });
+    if (!dr) return;
+    $("#cl").innerHTML = cart.length ? cart.map(function (c, i) {
+      return "<li><div><strong>" + esc(c.name) + "</strong><br><small>Size " + esc(c.size) + (c.note ? " · " + esc(c.note) : "") + "</small>" +
+        '<div class="qr"><button type="button" data-dec="' + i + '" aria-label="Less">−</button><span>' + c.qty + '</span><button type="button" data-inc="' + i + '" aria-label="More">+</button><button type="button" class="rm" data-rm="' + i + '">Remove</button></div></div><span>' + (c.priceTo ? "From " : "") + money(c.price * c.qty) + "</span></li>";
+    }).join("") : '<li class="none">Your cart is empty. Pick a piece you love.</li>';
+    $("#sub").textContent = (anyRanged() ? "From " : "") + money(total());
+  }
+  if (dr) {
+    dr.addEventListener("click", function (e) {
+      var b = e.target;
+      if (b.hasAttribute("data-inc")) cart[+b.getAttribute("data-inc")].qty++;
+      else if (b.hasAttribute("data-dec")) { var c = cart[+b.getAttribute("data-dec")]; if (c.qty > 1) c.qty--; }
+      else if (b.hasAttribute("data-rm")) cart.splice(+b.getAttribute("data-rm"), 1);
+      else return;
+      save(); drawCart();
+    });
+    $("#dx").addEventListener("click", closeDrawer);
+    $("#shade").addEventListener("click", closeDrawer);
+    $("#co").addEventListener("click", checkout);
+  }
+  $$("[data-cart]").forEach(function (b) { b.addEventListener("click", openDrawer); });
+  function checkout() {
+    if (!cart.length) return;
+    var lines = cart.map(function (c) { return "- " + c.name + " | Size " + c.size + " | Qty " + c.qty + (c.note ? " | Note: " + c.note : "") + " | " + (c.priceTo ? "from " : "") + money(c.price * c.qty); }).join("\n");
+    var tail = anyRanged()
+      ? "\n\nTotal: from " + money(total()) + "\n\nSome pieces are priced in a range, so please confirm the final price, availability and delivery."
+      : "\n\nTotal: " + money(total()) + "\n\nPlease confirm availability and delivery.";
+    window.open(wa("Hello Eden, I would like to order:\n" + lines + tail), "_blank");
+  }
+  drawCart();
+
+  /* ---------- slider arrows ---------- */
+  var sl = $("#sl");
+  if (sl) { $("#pv").addEventListener("click", function () { sl.scrollBy({ left: -420, behavior: "smooth" }); });
+            $("#nx").addEventListener("click", function () { sl.scrollBy({ left: 420, behavior: "smooth" }); }); }
+
+  /* ---------- ticker ---------- */
+  var tk = $("#tk");
+  if (tk) tk.innerHTML = Array(8).fill('<span>' + esc(D.tagline) + '</span><span>✦</span>').join("");
+
+  /* ---------- contact form -> WhatsApp ---------- */
+  var cf = $("#cf");
+  if (cf) cf.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var f = new FormData(cf);
+    var msg = "Hello Eden, my name is " + f.get("name") + ".\nI am interested in: " + f.get("type") + ".\n" +
+      (f.get("date") ? "Occasion date: " + f.get("date") + ".\n" : "") + (f.get("msg") ? "Details: " + f.get("msg") : "");
+    window.open(wa(msg), "_blank");
+  });
+
+  /* ---------- mobile menu ---------- */
+  var mb = $("#mb"), mn = $("#mobnav");
+  if (mb) mb.addEventListener("click", function () { var o = mn.classList.toggle("open"); mb.setAttribute("aria-expanded", o); });
+  if (mn) mn.addEventListener("click", function (e) { if (e.target.tagName === "A") mn.classList.remove("open"); });
+
+  /* ---------- hero image: use her photo if online, else drawing ---------- */
+  var hi = $("#heroimg");
+  if (hi) hi.addEventListener("error", function () { hi.onerror = null; hi.src = "images/hero.svg"; });
+
+  /* ---------- gentle reveal on scroll ---------- */
+  var rv = $$(".sh,.tabs,.grid,.ar,.cl,.fp,.sl,.dc,.formbox,.tr,.tools");
+  if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    var io = new IntersectionObserver(function (es) { es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } }); }, { rootMargin: "0px 0px -8% 0px", threshold: 0.05 });
+    rv.forEach(function (el) { el.classList.add("rv"); io.observe(el); });
+  }
+
+  /* ---------- year ---------- */
+  $$("[data-year]").forEach(function (el) { el.textContent = new Date().getFullYear(); });
+})();
