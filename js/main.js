@@ -12,15 +12,75 @@
   var byId = function (id) { return D.products.filter(function (p) { return p.id === id; })[0]; };
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
 
-  /* ---------- cart (saved in the browser) ---------- */
+  /* ---------- cart + customer name (saved in the browser) ---------- */
   var cart = [];
+  var customerName = "";
   try { cart = JSON.parse(localStorage.getItem("eden-cart") || "[]"); } catch (e) { cart = []; }
+  try { customerName = (localStorage.getItem("eden-name") || "").trim(); } catch (e) { customerName = ""; }
   function save() { try { localStorage.setItem("eden-cart", JSON.stringify(cart)); } catch (e) {} }
+  function saveName(name) {
+    customerName = String(name || "").trim();
+    try { localStorage.setItem("eden-name", customerName); } catch (e) {}
+    var cn = $("#cname");
+    if (cn && cn.value.trim() !== customerName) cn.value = customerName;
+  }
+  function withCustomerName(text, name) {
+    var n = String(name || "").trim();
+    if (!n) return text;
+    if (/my name is /i.test(text)) return text;
+    if (text.indexOf("Hello Eden, ") === 0) {
+      return "Hello Eden, my name is " + n + ". " + text.slice("Hello Eden, ".length);
+    }
+    return "Hello Eden, my name is " + n + ".\n" + text;
+  }
   function total() { return cart.reduce(function (a, c) { return a + c.price * c.qty; }, 0); }
   function anyRanged() { return cart.some(function (c) { return !!c.priceTo; }); }
 
-  /* ---------- WhatsApp links ---------- */
+  /* ---------- WhatsApp name prompt & links ---------- */
+  var pendingWaMsg = null;
+  var waOv = document.createElement("div");
+  waOv.className = "wa-ov";
+  waOv.id = "wa-ov";
+  waOv.innerHTML = '<div class="wa-modal" role="dialog" aria-modal="true" aria-labelledby="wa-title">' +
+    '<button class="x" id="wa-close" type="button" aria-label="Close">×</button>' +
+    '<h3 id="wa-title">What’s your name?</h3>' +
+    '<p>Please share your name so we can address you personally on WhatsApp.</p>' +
+    '<form id="wa-form"><label>Your name<input id="wa-name-input" type="text" required autocomplete="name" placeholder="Your full name"></label>' +
+    '<button class="btn" type="submit">Continue to WhatsApp</button></form></div>';
+  document.body.appendChild(waOv);
+
+  function closeWaModal() { waOv.classList.remove("open"); document.body.classList.remove("lock"); pendingWaMsg = null; }
+  function openWhatsAppWithName(msg) {
+    if (customerName) {
+      window.open(wa(withCustomerName(msg, customerName)), "_blank", "noopener");
+      return;
+    }
+    pendingWaMsg = msg;
+    var inp = $("#wa-name-input");
+    inp.value = "";
+    waOv.classList.add("open");
+    document.body.classList.add("lock");
+    setTimeout(function () { inp.focus(); }, 20);
+  }
+  $("#wa-close").addEventListener("click", closeWaModal);
+  waOv.addEventListener("click", function (e) { if (e.target === waOv) closeWaModal(); });
+  $("#wa-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var name = $("#wa-name-input").value.trim();
+    if (!name) return;
+    saveName(name);
+    var msg = pendingWaMsg || "Hello Eden, I would like to make an enquiry.";
+    closeWaModal();
+    window.open(wa(withCustomerName(msg, name)), "_blank", "noopener");
+  });
+
   $$("[data-wa]").forEach(function (a) { a.href = wa(a.getAttribute("data-wa")); a.target = "_blank"; a.rel = "noopener"; });
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest("[data-wa]");
+    if (!a) return;
+    e.preventDefault();
+    openWhatsAppWithName(a.getAttribute("data-wa"));
+  });
   $$("[data-phone]").forEach(function (el) { el.textContent = D.phoneDisplay; el.href = "tel:+" + D.phone; });
   $$("[data-email]").forEach(function (el) { el.textContent = D.email; el.href = "mailto:" + D.email; });
   $$("[data-tagline]").forEach(function (el) { el.textContent = D.tagline; });
@@ -104,7 +164,7 @@
     if (t && !e.target.closest("#ov") && !e.target.closest("#dr")) openQ(+t.getAttribute("data-id"));
   });
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") { closeQ(); closeDrawer(); }
+    if (e.key === "Escape") { closeQ(); closeDrawer(); closeWaModal(); }
     if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches(".card,.ph[data-id]")) { e.preventDefault(); openQ(+e.target.getAttribute("data-id")); }
   });
   if (ov) {
@@ -149,13 +209,25 @@
     $("#co").addEventListener("click", checkout);
   }
   $$("[data-cart]").forEach(function (b) { b.addEventListener("click", openDrawer); });
+  var cn = $("#cname");
+  if (cn) {
+    if (customerName) cn.value = customerName;
+    cn.addEventListener("input", function () { saveName(cn.value); });
+  }
   function checkout() {
     if (!cart.length) return;
     var lines = cart.map(function (c) { return "- " + c.name + " | Size " + c.size + " | Qty " + c.qty + (c.note ? " | Note: " + c.note : "") + " | " + (c.priceTo ? "from " : "") + money(c.price * c.qty); }).join("\n");
     var tail = anyRanged()
       ? "\n\nTotal: from " + money(total()) + "\n\nSome pieces are priced in a range, so please confirm the final price, availability and delivery."
       : "\n\nTotal: " + money(total()) + "\n\nPlease confirm availability and delivery.";
-    window.open(wa("Hello Eden, I would like to order:\n" + lines + tail), "_blank");
+    var orderMsg = "I would like to order:\n" + lines + tail;
+    var name = (cn && cn.value.trim()) || customerName;
+    if (name) {
+      saveName(name);
+      window.open(wa(withCustomerName(orderMsg, name)), "_blank", "noopener");
+    } else {
+      openWhatsAppWithName(orderMsg);
+    }
   }
   drawCart();
 
@@ -173,9 +245,11 @@
   if (cf) cf.addEventListener("submit", function (e) {
     e.preventDefault();
     var f = new FormData(cf);
-    var msg = "Hello Eden, my name is " + f.get("name") + ".\nI am interested in: " + f.get("type") + ".\n" +
+    var name = String(f.get("name") || "").trim();
+    if (name) saveName(name);
+    var msg = "Hello Eden, my name is " + name + ".\nI am interested in: " + f.get("type") + ".\n" +
       (f.get("date") ? "Occasion date: " + f.get("date") + ".\n" : "") + (f.get("msg") ? "Details: " + f.get("msg") : "");
-    window.open(wa(msg), "_blank");
+    window.open(wa(msg), "_blank", "noopener");
   });
 
   /* ---------- mobile menu ---------- */
@@ -188,7 +262,7 @@
   if (hi) hi.addEventListener("error", function () { hi.onerror = null; hi.src = "images/hero.svg"; });
 
   /* ---------- gentle reveal on scroll ---------- */
-  var rv = $$(".sh,.tabs,.grid,.ar,.cl,.fp,.sl,.dc,.formbox,.tr,.tools");
+  var rv = $$(".sh,.tabs,.grid,.ar,.cl,.fp,.sl,.dc,.formbox,.tr,.tools,.pol-grid");
   if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     var io = new IntersectionObserver(function (es) { es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } }); }, { rootMargin: "0px 0px -8% 0px", threshold: 0.05 });
     rv.forEach(function (el) { el.classList.add("rv"); io.observe(el); });

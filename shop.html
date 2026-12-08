@@ -8,6 +8,9 @@
 <meta property="og:title" content="Shop | Eden Fashion Treasures">
 <meta property="og:description" content="Browse bridal gowns, asoebi, aso-oke and tailored corporate pieces by Eden Fashion Treasures. Order on WhatsApp.">
 <meta name="theme-color" content="#f5f3ee">
+<link rel="icon" type="image/png" href="images/favicon.png">
+<link rel="apple-touch-icon" href="images/favicon.png">
+<meta property="og:image" content="images/logo.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
@@ -17,11 +20,11 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header><div class="wrap"><nav>
-  <a class="logo" href="index.html" aria-label="Eden Fashion Treasures home">Eden<small>Fashion Treasures</small></a>
-  <div class="menu"><a href="index.html">Home</a><a href="shop.html" aria-current="page">Shop</a><a href="about.html">About</a><a href="index.html#collections">Collections</a><a href="index.html#contact">Contact</a></div>
+  <a class="logo" href="index.html" aria-label="Eden Fashion Treasures home"><img src="images/logo.png" alt="Eden Fashion Treasures"></a>
+  <div class="menu"><a href="index.html">Home</a><a href="shop.html" aria-current="page">Shop</a><a href="about.html">About</a><a href="policies.html">Policies</a><a href="index.html#collections">Collections</a><a href="index.html#contact">Contact</a></div>
   <div class="right"><button class="cartbtn" type="button" data-cart aria-label="Open cart">Cart (<span data-count>0</span>)</button><button class="mb" id="mb" type="button" aria-label="Menu" aria-expanded="false">☰</button></div>
 </nav></div>
-<div class="mobnav" id="mobnav"><a href="index.html">Home</a><a href="shop.html">Shop</a><a href="about.html">About</a><a href="index.html#collections">Collections</a><a href="index.html#contact">Contact</a></div></header>
+<div class="mobnav" id="mobnav"><a href="index.html">Home</a><a href="shop.html">Shop</a><a href="about.html">About</a><a href="policies.html">Policies</a><a href="index.html#collections">Collections</a><a href="index.html#contact">Contact</a></div></header>
 
 <main id="main">
 <div class="wrap ph-head">
@@ -35,8 +38,8 @@
 </main>
 <footer><div class="wrap">
   <div class="fg">
-    <div><div class="logo">Eden<small>Fashion Treasures</small></div><p style="color:#b9b9b4;margin:14px 0;font-size:14px;max-width:300px">Modest fashion inspired by Eden, where everything has its place. Handcrafted with purpose in Ibadan.</p><p style="font-size:14px">Ibadan, Nigeria<br><a data-email href="#"></a><br><a data-phone href="#"></a></p></div>
-    <div><h4>Explore</h4><ul><li><a href="about.html">About us</a></li><li><a href="shop.html">All pieces</a></li><li><a href="shop.html">Bridal</a></li><li><a href="shop.html">Asoebi</a></li><li><a href="shop.html">Corporate</a></li></ul></div>
+    <div><div class="logo"><img src="images/logo.jpg" alt="Eden Fashion Treasures"></div><p style="color:#b9b9b4;margin:14px 0;font-size:14px;max-width:300px">Modest fashion inspired by Eden, where everything has its place. Handcrafted with purpose in Ibadan.</p><p style="font-size:14px">Ibadan, Nigeria<br><a data-email href="#"></a><br><a data-phone href="#"></a></p></div>
+    <div><h4>Explore</h4><ul><li><a href="about.html">About us</a></li><li><a href="shop.html">All pieces</a></li><li><a href="policies.html">Customer policies</a></li><li><a href="shop.html">Bridal</a></li><li><a href="shop.html">Asoebi</a></li><li><a href="shop.html">Corporate</a></li></ul></div>
     <div><h4>Occasions</h4><ul><li><a href="index.html#collections">Bridal</a></li><li><a href="index.html#collections">Prom</a></li><li><a href="index.html#collections">Cultural</a></li><li><a href="index.html#collections">Bespoke</a></li></ul></div>
     <div><h4>Follow</h4><ul><li><a href="#">Instagram</a></li><li><a href="#">Facebook</a></li><li><a href="#">YouTube</a></li></ul></div>
     <div><h4>First order?</h4><p style="color:#b9b9b4;font-size:14px;margin-bottom:14px">Message us for your new-customer discount.</p><a class="btn acc" data-wa="Hello Eden, I would like to claim my first-order discount." href="#">Claim on WhatsApp</a></div>
@@ -63,6 +66,7 @@
   <div style="display:flex;justify-content:space-between;align-items:center"><h3 style="font-size:24px">Your Cart</h3><button class="x" id="dx" type="button" style="position:static" aria-label="Close cart">×</button></div>
   <ul id="cl"></ul>
   <div style="display:flex;justify-content:space-between;font-weight:800;margin-bottom:14px"><span>Total</span><span id="sub">₦0.00</span></div>
+  <label class="drawer-name">Your name<input id="cname" type="text" autocomplete="name" placeholder="Your full name"></label>
   <button class="btn" id="co" type="button">Order on WhatsApp</button>
 </aside>
 
