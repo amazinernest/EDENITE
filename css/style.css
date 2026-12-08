@@ -31,7 +31,7 @@ header{position:sticky;top:0;z-index:30;background:rgba(245,243,238,.94);-webkit
 nav{display:flex;align-items:center;justify-content:space-between;height:var(--hdr);gap:14px}
 .logo{display:inline-flex;align-items:center;gap:10px;font-size:27px;font-weight:900;letter-spacing:-.04em;line-height:.9}
 .logo img{height:50px;width:auto;display:block}
-footer .logo img{height:64px;border-radius:10px}
+footer .logo img{height:60px}
 .logo small{display:block;font-size:9px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);margin-top:4px}
 .menu{display:flex;gap:30px;font-weight:600;font-size:14px;background:#fff;padding:12px 30px;border-radius:50px}
 .menu a{transition:opacity .2s}.menu a:hover{opacity:.55}.menu a[aria-current]{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
