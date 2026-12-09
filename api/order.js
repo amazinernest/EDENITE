@@ -35,7 +35,7 @@ export default async function handler(req, res) {
     }
 
     const toEmail = process.env.ORDER_TO_EMAIL || "edeninspiration28@gmail.com";
-    const fromEmail = process.env.RESEND_FROM || "Eden Fashion Treasures <onboarding@resend.dev>";
+    const fromEmail = process.env.RESEND_FROM || "Eden Fashion Treasures <orders@edenft.com.ng>";
 
     const lines = [
       `New ${source} from ${customerName}`,
