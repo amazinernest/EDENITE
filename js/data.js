@@ -14,6 +14,13 @@ window.EDEN = {
   email: "edenft@gmail.com",
   tagline: "Modest fashion, handcrafted in Ibadan",
   sizes: ["S", "M", "L", "XL", "Custom"],
+  sizeChart: [
+    { size: "S", uk: "UK 8 – 10", bust: "34\" – 35\"", waist: "27\" – 28\"", hips: "37\" – 38\"" },
+    { size: "M", uk: "UK 12 – 14", bust: "36\" – 38\"", waist: "29\" – 31\"", hips: "39\" – 41\"" },
+    { size: "L", uk: "UK 16 – 18", bust: "40\" – 42\"", waist: "33\" – 35\"", hips: "43\" – 45\"" },
+    { size: "XL", uk: "UK 20 – 22", bust: "44\" – 46\"", waist: "37\" – 39\"", hips: "47\" – 49\"" },
+    { size: "Custom", uk: "Made to measure", bust: "Your exact bust", waist: "Your exact waist", hips: "Your exact hips" }
+  ],
   categories: ["All", "Bridal", "Asoebi", "Aso-oke", "Corporate"],
   products: [
     { id: 1, name: "Suit", price: 100000, category: "Corporate",

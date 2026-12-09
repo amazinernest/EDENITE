@@ -132,6 +132,43 @@
     fp.innerHTML = '<div class="ph"><img src="' + f.images[0] + '" alt="' + esc(f.name) + '" loading="lazy"></div><div class="t"><h3>' + esc(f.name) + "</h3><p>" + esc(f.desc) + '</p><div class="pr">' + (ranged(f) ? '<small>From</small> ' : '') + priceText(f) + '</div><div><button class="btn" type="button" data-id="' + f.id + '">Shop now</button></div></div>';
   }
 
+  /* ---------- size chart (inline + modal) ---------- */
+  var scRows = (D.sizeChart || []).map(function (r) {
+    return "<tr><td>" + esc(r.size) + "</td><td>" + esc(r.uk) + "</td><td>" + esc(r.bust) + "</td><td>" + esc(r.waist) + "</td><td>" + esc(r.hips) + "</td></tr>";
+  }).join("");
+  var scHtml = '<div class="sc-scroll"><table class="sc-table" aria-label="Size chart"><thead><tr><th>Size</th><th>UK Equivalent</th><th>Bust</th><th>Waist</th><th>Hips</th></tr></thead><tbody>' + scRows + '</tbody></table></div>' +
+    '<div class="sc-tips">' +
+    '<div><b>Bust</b><span>Measure around the fullest part of your chest, keeping the tape level.</span></div>' +
+    '<div><b>Waist</b><span>Measure around your natural waistline, the narrowest part of your torso.</span></div>' +
+    '<div><b>Hips</b><span>Stand with feet together and measure around the widest part of your hips.</span></div>' +
+    '<div><b>Custom fit</b><span>Select Custom and add your bust, waist, hips, shoulder, and length in the notes.</span></div>' +
+    '</div>';
+  var scBox = $("#sizeChartBox");
+  if (scBox) scBox.innerHTML = scHtml;
+
+  var scOv = document.createElement("div");
+  scOv.className = "sc-ov";
+  scOv.id = "sc-ov";
+  scOv.innerHTML = '<div class="sc-modal" role="dialog" aria-modal="true" aria-labelledby="sc-title">' +
+    '<button class="x" id="sc-close" type="button" aria-label="Close">×</button>' +
+    '<h3 id="sc-title">Size Chart</h3>' +
+    '<p class="sc-sub">All measurements are in inches and apply across our ready-to-wear, corporate, bridal, and cultural pieces.</p>' +
+    scHtml + '</div>';
+  document.body.appendChild(scOv);
+  function closeScModal() {
+    scOv.classList.remove("open");
+    if (!ov || !ov.classList.contains("open")) document.body.classList.remove("lock");
+  }
+  $("#sc-close").addEventListener("click", closeScModal);
+  scOv.addEventListener("click", function (e) { if (e.target === scOv) closeScModal(); });
+  document.addEventListener("click", function (e) {
+    if (!e.target.closest("[data-size-guide]")) return;
+    e.preventDefault();
+    scOv.classList.add("open");
+    document.body.classList.add("lock");
+    $("#sc-close").focus();
+  });
+
   /* ---------- quick view ---------- */
   var cur = null, qty = 1, size = D.sizes[0];
   var ov = $("#ov");
@@ -164,7 +201,10 @@
     if (t && !e.target.closest("#ov") && !e.target.closest("#dr")) openQ(+t.getAttribute("data-id"));
   });
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") { closeQ(); closeDrawer(); closeWaModal(); }
+    if (e.key === "Escape") {
+      if (scOv.classList.contains("open")) { closeScModal(); return; }
+      closeQ(); closeDrawer(); closeWaModal();
+    }
     if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches(".card,.ph[data-id]")) { e.preventDefault(); openQ(+e.target.getAttribute("data-id")); }
   });
   if (ov) {
@@ -262,7 +302,7 @@
   if (hi) hi.addEventListener("error", function () { hi.onerror = null; hi.src = "images/hero.svg"; });
 
   /* ---------- gentle reveal on scroll ---------- */
-  var rv = $$(".sh,.tabs,.grid,.ar,.cl,.fp,.sl,.dc,.formbox,.tr,.tools,.pol-grid");
+  var rv = $$(".sh,.tabs,.grid,.ar,.cl,.fp,.sl,.dc,.formbox,.tr,.tools,.pol-grid,.sc-box");
   if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     var io = new IntersectionObserver(function (es) { es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } }); }, { rootMargin: "0px 0px -8% 0px", threshold: 0.05 });
     rv.forEach(function (el) { el.classList.add("rv"); io.observe(el); });
