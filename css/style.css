@@ -429,6 +429,10 @@ footer a:hover{color:#fff}
 .meas-details .meas-grid{margin-top:12px}
 .drawer-policy{font-size:12px;color:var(--mute);margin-bottom:12px;line-height:1.45}
 .drawer-policy a{text-decoration:underline;color:var(--ink);font-weight:700}
+.agree-check{display:flex!important;align-items:flex-start;gap:10px;font-size:13px;font-weight:500!important;line-height:1.45;color:var(--mute);margin-bottom:12px;cursor:pointer}
+.agree-check input[type="checkbox"]{width:18px;height:18px;min-width:18px;margin-top:2px;accent-color:var(--ink);cursor:pointer;padding:0;border-radius:4px}
+.agree-check a{text-decoration:underline;color:var(--ink);font-weight:700}
+.agree-err{color:#b42318;font-size:12px;font-weight:700;margin:-4px 0 12px}
 @media(max-width:640px){.meas-grid{grid-template-columns:repeat(2,1fr)}}
 
 /* client reviews */

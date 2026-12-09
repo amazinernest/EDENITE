@@ -11,7 +11,7 @@
 window.EDEN = {
   phone: "2348103779081",
   phoneDisplay: "+234 810 377 9081",
-  email: "edenft@gmail.com",
+  email: "edeninspiration28@gmail.com",
   tagline: "Modest fashion, handcrafted in Ibadan",
   sizes: ["S", "M", "L", "XL", "Custom"],
   sizeChart: [

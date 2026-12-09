@@ -285,8 +285,20 @@
     if (customerName) cn.value = customerName;
     cn.addEventListener("input", function () { saveName(cn.value); });
   }
+  var agreeBox = $("#agreePolicies"), agreeErr = $("#agreeErr");
+  if (agreeBox) {
+    agreeBox.addEventListener("change", function () {
+      if (agreeBox.checked && agreeErr) agreeErr.hidden = true;
+    });
+  }
   function checkout() {
     if (!cart.length) return;
+    if (agreeBox && !agreeBox.checked) {
+      if (dr && !dr.classList.contains("open")) openDrawer();
+      if (agreeErr) agreeErr.hidden = false;
+      agreeBox.focus();
+      return;
+    }
     var lines = cart.map(function (c) { return "- " + c.name + " | Size " + c.size + " | Qty " + c.qty + (c.note ? " | Note: " + c.note : "") + " | " + (c.priceTo ? "from " : "") + money(c.price * c.qty); }).join("\n");
     var tail = anyRanged()
       ? "\n\nTotal: from " + money(total()) + "\n\nSome pieces are priced in a range, so please confirm the final price, availability and delivery."

@@ -94,7 +94,8 @@
   <ul id="cl"></ul>
   <div style="display:flex;justify-content:space-between;font-weight:800;margin-bottom:14px"><span>Total</span><span id="sub">₦0.00</span></div>
   <label class="drawer-name">Your name<input id="cname" type="text" autocomplete="name" placeholder="Your full name"></label>
-  <p class="drawer-policy">70% deposit required to start production. By ordering, you agree to our <a href="policies.html">Customer Policies</a>.</p>
+  <label class="agree-check"><input type="checkbox" id="agreePolicies"><span>I have read, understood, and agree to abide by the <a href="policies.html" target="_blank" rel="noopener">Customer Policies</a> (70% deposit required to start production).</span></label>
+  <p class="agree-err" id="agreeErr" hidden>Please tick the box above to confirm you agree to our Customer Policies.</p>
   <button class="btn" id="co" type="button">Order on WhatsApp</button>
 </aside>
 
