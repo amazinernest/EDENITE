@@ -141,7 +141,7 @@
     '<div><b>Bust</b><span>Measure around the fullest part of your chest, keeping the tape level.</span></div>' +
     '<div><b>Waist</b><span>Measure around your natural waistline, the narrowest part of your torso.</span></div>' +
     '<div><b>Hips</b><span>Stand with feet together and measure around the widest part of your hips.</span></div>' +
-    '<div><b>Custom fit</b><span>Select Custom and add your bust, waist, hips, shoulder, and length in the notes.</span></div>' +
+    '<div><b>Nigerian fit</b><span>Graded with extra hip room. Between sizes? Pick Custom and enter your exact inches.</span></div>' +
     '</div>';
   var scBox = $("#sizeChartBox");
   if (scBox) scBox.innerHTML = scHtml;
@@ -172,6 +172,25 @@
   /* ---------- quick view ---------- */
   var cur = null, qty = 1, size = D.sizes[0];
   var ov = $("#ov");
+  var customMeas = null;
+  if (ov && $("#ms")) {
+    customMeas = document.createElement("div");
+    customMeas.className = "custom-meas";
+    customMeas.id = "customMeas";
+    customMeas.hidden = true;
+    customMeas.innerHTML = '<div class="custom-meas-title">Your measurements in inches (optional)</div>' +
+      '<div class="meas-grid">' +
+      '<label>Bust<input type="text" data-m="Bust" placeholder="e.g. 36"></label>' +
+      '<label>Waist<input type="text" data-m="Waist" placeholder="e.g. 29"></label>' +
+      '<label>Hips<input type="text" data-m="Hips" placeholder="e.g. 42"></label>' +
+      '<label>Shoulder<input type="text" data-m="Shoulder" placeholder="e.g. 15"></label>' +
+      '<label>Length<input type="text" data-m="Length" placeholder="e.g. 58"></label>' +
+      '</div>';
+    $("#ms").insertAdjacentElement("afterend", customMeas);
+  }
+  function updateMeasVisibility() {
+    if (customMeas) customMeas.hidden = (size !== "Custom");
+  }
   function openQ(id) {
     cur = byId(id); if (!cur || !ov) return;
     qty = 1; size = D.sizes[0];
@@ -191,8 +210,10 @@
     $("#mp").innerHTML = (ranged(cur) ? '<small>From</small> ' : '') + priceText(cur);
     $("#md").textContent = cur.desc;
     $("#q").textContent = 1; $("#note").value = "";
+    if (customMeas) $$("input", customMeas).forEach(function (i) { i.value = ""; });
     $("#ms").innerHTML = D.sizes.map(function (s, i) { return '<button type="button" class="cp2' + (i ? "" : " on") + '">' + s + "</button>"; }).join("");
-    $$(".cp2", $("#ms")).forEach(function (b) { b.addEventListener("click", function () { $$(".cp2", $("#ms")).forEach(function (x) { x.classList.remove("on"); }); b.classList.add("on"); size = b.textContent; }); });
+    $$(".cp2", $("#ms")).forEach(function (b) { b.addEventListener("click", function () { $$(".cp2", $("#ms")).forEach(function (x) { x.classList.remove("on"); }); b.classList.add("on"); size = b.textContent; updateMeasVisibility(); }); });
+    updateMeasVisibility();
     ov.classList.add("open"); document.body.classList.add("lock"); $("#close").focus();
   }
   function closeQ() { if (ov) { ov.classList.remove("open"); document.body.classList.remove("lock"); } }
@@ -217,6 +238,16 @@
   }
   function addToCart() {
     var note = $("#note").value.trim();
+    if (size === "Custom" && customMeas) {
+      var parts = $$("input", customMeas).map(function (inp) {
+        var v = inp.value.trim();
+        return v ? inp.getAttribute("data-m") + " " + v + "\"" : "";
+      }).filter(Boolean);
+      if (parts.length) {
+        var mText = "Measurements: " + parts.join(", ");
+        note = note ? mText + " | " + note : mText;
+      }
+    }
     var hit = cart.filter(function (c) { return c.id === cur.id && c.size === size && c.note === note; })[0];
     if (hit) hit.qty += qty; else cart.push({ id: cur.id, name: cur.name, price: cur.price, priceTo: cur.priceTo || 0, size: size, qty: qty, note: note });
     save(); drawCart(); closeQ();
@@ -287,8 +318,14 @@
     var f = new FormData(cf);
     var name = String(f.get("name") || "").trim();
     if (name) saveName(name);
+    var meas = ["bust", "waist", "hips", "shoulder", "length"].map(function (k) {
+      var v = String(f.get(k) || "").trim();
+      return v ? k.charAt(0).toUpperCase() + k.slice(1) + " " + v + "\"" : "";
+    }).filter(Boolean);
     var msg = "Hello Eden, my name is " + name + ".\nI am interested in: " + f.get("type") + ".\n" +
-      (f.get("date") ? "Occasion date: " + f.get("date") + ".\n" : "") + (f.get("msg") ? "Details: " + f.get("msg") : "");
+      (f.get("date") ? "Occasion date: " + f.get("date") + ".\n" : "") +
+      (meas.length ? "Measurements: " + meas.join(", ") + ".\n" : "") +
+      (f.get("msg") ? "Details: " + f.get("msg") : "");
     window.open(wa(msg), "_blank", "noopener");
   });
 
@@ -302,7 +339,7 @@
   if (hi) hi.addEventListener("error", function () { hi.onerror = null; hi.src = "images/hero.svg"; });
 
   /* ---------- gentle reveal on scroll ---------- */
-  var rv = $$(".sh,.tabs,.grid,.ar,.cl,.fp,.sl,.dc,.formbox,.tr,.tools,.pol-grid,.sc-box");
+  var rv = $$(".sh,.tabs,.grid,.ar,.cl,.fp,.sl,.dc,.formbox,.tr,.tools,.pol-grid,.sc-box,.reviews");
   if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     var io = new IntersectionObserver(function (es) { es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } }); }, { rootMargin: "0px 0px -8% 0px", threshold: 0.05 });
     rv.forEach(function (el) { el.classList.add("rv"); io.observe(el); });

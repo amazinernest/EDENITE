@@ -15,10 +15,10 @@ window.EDEN = {
   tagline: "Modest fashion, handcrafted in Ibadan",
   sizes: ["S", "M", "L", "XL", "Custom"],
   sizeChart: [
-    { size: "S", uk: "UK 8 – 10", bust: "34\" – 35\"", waist: "27\" – 28\"", hips: "37\" – 38\"" },
-    { size: "M", uk: "UK 12 – 14", bust: "36\" – 38\"", waist: "29\" – 31\"", hips: "39\" – 41\"" },
-    { size: "L", uk: "UK 16 – 18", bust: "40\" – 42\"", waist: "33\" – 35\"", hips: "43\" – 45\"" },
-    { size: "XL", uk: "UK 20 – 22", bust: "44\" – 46\"", waist: "37\" – 39\"", hips: "47\" – 49\"" },
+    { size: "S", uk: "UK 8 – 10", bust: "34\" – 36\"", waist: "27\" – 29\"", hips: "38\" – 40\"" },
+    { size: "M", uk: "UK 12 – 14", bust: "38\" – 40\"", waist: "31\" – 33\"", hips: "42\" – 44\"" },
+    { size: "L", uk: "UK 16 – 18", bust: "42\" – 44\"", waist: "35\" – 37\"", hips: "46\" – 48\"" },
+    { size: "XL", uk: "UK 20 – 22", bust: "46\" – 48\"", waist: "39\" – 41\"", hips: "50\" – 52\"" },
     { size: "Custom", uk: "Made to measure", bust: "Your exact bust", waist: "Your exact waist", hips: "Your exact hips" }
   ],
   categories: ["All", "Bridal", "Asoebi", "Aso-oke", "Corporate"],
