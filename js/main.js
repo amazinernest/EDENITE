@@ -338,8 +338,40 @@
   var hi = $("#heroimg");
   if (hi) hi.addEventListener("error", function () { hi.onerror = null; hi.src = "images/hero.svg"; });
 
+  /* ---------- policies filter & search ---------- */
+  var polGrid = $("#polGrid");
+  if (polGrid) {
+    var polCat = "All", polQ = "";
+    var polCards = $$(".pol-card", polGrid);
+    var polEmpty = $("#polEmpty");
+    var polSearch = $("#polSearch");
+    function filterPolicies() {
+      var shown = 0;
+      polCards.forEach(function (card) {
+        var catOk = polCat === "All" || card.getAttribute("data-cat") === polCat;
+        var qOk = !polQ || card.textContent.toLowerCase().indexOf(polQ) > -1;
+        var match = catOk && qOk;
+        card.hidden = !match;
+        if (match) shown++;
+      });
+      if (polEmpty) polEmpty.hidden = shown > 0;
+    }
+    $$(".tab", $("#polTabs")).forEach(function (t) {
+      t.addEventListener("click", function () {
+        $$(".tab", $("#polTabs")).forEach(function (x) { x.classList.remove("on"); });
+        t.classList.add("on");
+        polCat = t.getAttribute("data-cat") || "All";
+        filterPolicies();
+      });
+    });
+    if (polSearch) polSearch.addEventListener("input", function () {
+      polQ = polSearch.value.toLowerCase().trim();
+      filterPolicies();
+    });
+  }
+
   /* ---------- gentle reveal on scroll ---------- */
-  var rv = $$(".sh,.tabs,.grid,.ar,.cl,.fp,.sl,.dc,.formbox,.tr,.tools,.pol-grid,.sc-box,.reviews");
+  var rv = $$(".sh,.tabs,.grid,.ar,.cl,.fp,.sl,.dc,.formbox,.tr,.tools,.pol-grid,.pol-stats,.pol-flow,.sc-box,.reviews");
   if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     var io = new IntersectionObserver(function (es) { es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } }); }, { rootMargin: "0px 0px -8% 0px", threshold: 0.05 });
     rv.forEach(function (el) { el.classList.add("rv"); io.observe(el); });
