@@ -37,8 +37,12 @@ order asks the customer to confirm the final price. Leave `priceTo` out for a fi
    Their file names sit directly in `index.html`.
 4. The hero picture is `images/reception-1.jpg`, set on `id="heroimg"` in `index.html`.
 
-## Put it online
-Upload the whole folder to Netlify (drag and drop), Vercel, Cloudflare Pages or GitHub Pages, then connect the domain.
+## Put it online & email orders (Resend)
+Upload or connect the repo to **Vercel** (recommended, so `/api/order` runs automatically), Netlify, Cloudflare Pages or GitHub Pages.
+To receive a copy of every confirmed order at `edeninspiration28@gmail.com` via **Resend**:
+1. Deploy the project on Vercel.
+2. Add environment variable `RESEND_API_KEY` (your Resend API key) in Project Settings → Environment Variables.
+3. Optional: set `RESEND_FROM` (e.g. `Eden Fashion Treasures <orders@yourdomain.com>` once your domain is verified in Resend) and `ORDER_TO_EMAIL` (defaults to `edeninspiration28@gmail.com`).
 
 ## Not included (needs a backend)
 Admin panel for uploading products, and online card payments. Orders are handled through WhatsApp.

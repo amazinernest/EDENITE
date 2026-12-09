@@ -38,6 +38,18 @@
 
   /* ---------- WhatsApp name prompt & links ---------- */
   var pendingWaMsg = null;
+  var pendingOrderPayload = null;
+  function sendOrderEmail(payload) {
+    if (!D.orderEndpoint || !payload || !payload.policyAgreed) return;
+    try {
+      fetch(D.orderEndpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        keepalive: true
+      }).catch(function () {});
+    } catch (e) {}
+  }
   var waOv = document.createElement("div");
   waOv.className = "wa-ov";
   waOv.id = "wa-ov";
@@ -49,13 +61,20 @@
     '<button class="btn" type="submit">Continue to WhatsApp</button></form></div>';
   document.body.appendChild(waOv);
 
-  function closeWaModal() { waOv.classList.remove("open"); document.body.classList.remove("lock"); pendingWaMsg = null; }
-  function openWhatsAppWithName(msg) {
+  function closeWaModal() { waOv.classList.remove("open"); document.body.classList.remove("lock"); pendingWaMsg = null; pendingOrderPayload = null; }
+  function openWhatsAppWithName(msg, orderPayload) {
     if (customerName) {
-      window.open(wa(withCustomerName(msg, customerName)), "_blank", "noopener");
+      var fullMsg = withCustomerName(msg, customerName);
+      if (orderPayload) {
+        orderPayload.customerName = customerName;
+        orderPayload.summary = fullMsg;
+        sendOrderEmail(orderPayload);
+      }
+      window.open(wa(fullMsg), "_blank", "noopener");
       return;
     }
     pendingWaMsg = msg;
+    pendingOrderPayload = orderPayload || null;
     var inp = $("#wa-name-input");
     inp.value = "";
     waOv.classList.add("open");
@@ -70,8 +89,14 @@
     if (!name) return;
     saveName(name);
     var msg = pendingWaMsg || "Hello Eden, I would like to make an enquiry.";
+    var fullMsg = withCustomerName(msg, name);
+    if (pendingOrderPayload) {
+      pendingOrderPayload.customerName = name;
+      pendingOrderPayload.summary = fullMsg;
+      sendOrderEmail(pendingOrderPayload);
+    }
     closeWaModal();
-    window.open(wa(withCustomerName(msg, name)), "_blank", "noopener");
+    window.open(wa(fullMsg), "_blank", "noopener");
   });
 
   $$("[data-wa]").forEach(function (a) { a.href = wa(a.getAttribute("data-wa")); a.target = "_blank"; a.rel = "noopener"; });
@@ -304,12 +329,22 @@
       ? "\n\nTotal: from " + money(total()) + "\n\nSome pieces are priced in a range, so please confirm the final price, availability and delivery."
       : "\n\nTotal: " + money(total()) + "\n\nPlease confirm availability and delivery.";
     var orderMsg = "I would like to order:\n" + lines + tail;
+    var orderPayload = {
+      source: "Cart Order",
+      policyAgreed: true,
+      items: cart.map(function (c) { return { name: c.name, size: c.size, qty: c.qty, note: c.note }; }),
+      total: (anyRanged() ? "From " : "") + money(total())
+    };
     var name = (cn && cn.value.trim()) || customerName;
     if (name) {
       saveName(name);
-      window.open(wa(withCustomerName(orderMsg, name)), "_blank", "noopener");
+      var fullMsg = withCustomerName(orderMsg, name);
+      orderPayload.customerName = name;
+      orderPayload.summary = fullMsg;
+      sendOrderEmail(orderPayload);
+      window.open(wa(fullMsg), "_blank", "noopener");
     } else {
-      openWhatsAppWithName(orderMsg);
+      openWhatsAppWithName(orderMsg, orderPayload);
     }
   }
   drawCart();
@@ -338,6 +373,16 @@
       (f.get("date") ? "Occasion date: " + f.get("date") + ".\n" : "") +
       (meas.length ? "Measurements: " + meas.join(", ") + ".\n" : "") +
       (f.get("msg") ? "Details: " + f.get("msg") : "");
+    sendOrderEmail({
+      customerName: name,
+      source: "Custom Booking",
+      policyAgreed: true,
+      type: String(f.get("type") || ""),
+      occasionDate: String(f.get("date") || ""),
+      measurements: meas.join(", "),
+      notes: String(f.get("msg") || ""),
+      summary: msg
+    });
     window.open(wa(msg), "_blank", "noopener");
   });
 
